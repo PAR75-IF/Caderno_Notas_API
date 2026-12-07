@@ -1,0 +1,705 @@
+type: collection.insomnia.rest/5.0
+schema_version: '5.1'
+name: Caderno de Notas
+meta:
+  id: __WORKSPACE_ID__
+  created: 1796600704770
+  modified: 1796600704770
+  description: CRUDs de Usuario, Caderno e Nota. Rode na ordem, com a API ligada na porta 8080.
+collection:
+- name: 1. Usuários
+  meta:
+    id: fld_4bf0ea85ffe45e73ac8c513b7196cbae
+    created: 1796600704770
+    modified: 1796600704770
+    description: CRUD de usuários. O DELETE está na pasta 4.
+    sortKey: 1000
+  children:
+  - url: '{{ _.base_url }}/usuarios'
+    name: Criar usuário
+    meta:
+      id: req_190416c5d3ec5c579c65d4f5140aefd9
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 100
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "username": "ana.souza",
+          "senha": "senha-forte-123",
+          "admin": false
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("201 Created", () => {
+          insomnia.expect(insomnia.response.code).to.equal(201);
+        });
+        if (insomnia.response.code === 201) {
+          const usuario = insomnia.response.json();
+          insomnia.test("Não devolve a senha", () => {
+            insomnia.expect(usuario).to.not.have.property("senha");
+          });
+          // guarda o id criado para as próximas requisições
+          insomnia.baseEnvironment.set("usuario_id", usuario.id);
+        }
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/usuarios'
+    name: Criar usuário - campos inválidos (400)
+    meta:
+      id: req_b0b1285c992959299ee4f235368333a1
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 200
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "username": "a",
+          "senha": "123"
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("400 Bad Request", () => {
+          insomnia.expect(insomnia.response.code).to.equal(400);
+        });
+        insomnia.test("Aponta username e senha", () => {
+          insomnia.expect(insomnia.response.json()).to.have.property("username");
+          insomnia.expect(insomnia.response.json()).to.have.property("senha");
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/usuarios'
+    name: Criar usuário - username repetido (409)
+    meta:
+      id: req_504cad6bd6e651a3a478e19d453ee15c
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 300
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "username": "ana.souza",
+          "senha": "outra-senha-123"
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("409 Conflict", () => {
+          insomnia.expect(insomnia.response.code).to.equal(409);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/usuarios'
+    name: Listar usuários
+    meta:
+      id: req_6d2366a9069a56e5aedf498fbe35184f
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 400
+    method: GET
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("200 OK", () => {
+          insomnia.expect(insomnia.response.code).to.equal(200);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/usuarios/{{ _.usuario_id }}'
+    name: Buscar usuário
+    meta:
+      id: req_dcaeeb41741c50df920f5b20d42fb68b
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 500
+    method: GET
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("200 OK", () => {
+          insomnia.expect(insomnia.response.code).to.equal(200);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/usuarios/999999'
+    name: Buscar usuário inexistente (404)
+    meta:
+      id: req_6fa42cd16a0c51678033c60b22998f4b
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 600
+    method: GET
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("404 Not Found", () => {
+          insomnia.expect(insomnia.response.code).to.equal(404);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/usuarios/{{ _.usuario_id }}'
+    name: Atualizar usuário
+    meta:
+      id: req_ca258957bece5eceb6b4c14d6ab4415d
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 700
+    method: PUT
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "username": "ana.souza",
+          "senha": "nova-senha-123",
+          "admin": true
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("200 OK", () => {
+          insomnia.expect(insomnia.response.code).to.equal(200);
+        });
+        insomnia.test("Agora é admin", () => {
+          insomnia.expect(insomnia.response.json().admin).to.equal(true);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+- name: 2. Cadernos
+  meta:
+    id: fld_97a5f6b4d096513aaf08d589ad7442f9
+    created: 1796600704770
+    modified: 1796600704770
+    description: 'CRUD de cadernos. O dono vai no JSON como "usuario": {"id": 1}.'
+    sortKey: 2000
+  children:
+  - url: '{{ _.base_url }}/cadernos'
+    name: Criar caderno
+    meta:
+      id: req_dd64315f4ffc5ccb9f37354f92a1ab3c
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 800
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "nome": "Faculdade",
+          "descricao": "Anotações de LP II",
+          "usuario": {"id": {{ _.usuario_id }}}
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("201 Created", () => {
+          insomnia.expect(insomnia.response.code).to.equal(201);
+        });
+        if (insomnia.response.code === 201) {
+          // guarda o id criado para as próximas requisições
+          insomnia.baseEnvironment.set("caderno_id", insomnia.response.json().id);
+        }
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/cadernos'
+    name: Criar caderno - campos inválidos (400)
+    meta:
+      id: req_1a28561bf2b958d8ba5d5dfdf736befb
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 900
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "nome": "",
+          "descricao": "Sem nome e sem usuário",
+          "usuario": null
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("400 Bad Request", () => {
+          insomnia.expect(insomnia.response.code).to.equal(400);
+        });
+        insomnia.test("Aponta nome e usuario", () => {
+          insomnia.expect(insomnia.response.json()).to.have.property("nome");
+          insomnia.expect(insomnia.response.json()).to.have.property("usuario");
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/cadernos'
+    name: Criar caderno - usuário inexistente (400)
+    meta:
+      id: req_1e7d8d76b94453d9a7bda8c178de8ee6
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 1000
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "nome": "Viagens",
+          "usuario": {
+            "id": 999999
+          }
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("400 Bad Request", () => {
+          insomnia.expect(insomnia.response.code).to.equal(400);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/cadernos'
+    name: Listar cadernos
+    meta:
+      id: req_951fd9dc8320558899c858ebbda74f1a
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 1100
+    method: GET
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("200 OK", () => {
+          insomnia.expect(insomnia.response.code).to.equal(200);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/cadernos/{{ _.caderno_id }}'
+    name: Buscar caderno
+    meta:
+      id: req_fa55d842b2b75c3199269c3a72aae153
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 1200
+    method: GET
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("200 OK", () => {
+          insomnia.expect(insomnia.response.code).to.equal(200);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/cadernos/{{ _.caderno_id }}'
+    name: Atualizar caderno
+    meta:
+      id: req_27e87ef556c15df0a16b5ebd1df55f70
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 1300
+    method: PUT
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "nome": "Faculdade - LP II",
+          "descricao": "Trabalho prático",
+          "usuario": {"id": {{ _.usuario_id }}}
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("200 OK", () => {
+          insomnia.expect(insomnia.response.code).to.equal(200);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+- name: 3. Notas
+  meta:
+    id: fld_a042107382db59a28d54907da19a2ad4
+    created: 1796600704770
+    modified: 1796600704770
+    description: 'CRUD de notas. O caderno vai no JSON como "caderno": {"id": 1}.'
+    sortKey: 3000
+  children:
+  - url: '{{ _.base_url }}/notas'
+    name: Criar nota
+    meta:
+      id: req_b5ad8cc661db5ad3a7cad91cf0f5ec6c
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 1400
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "titulo": "Requisitos",
+          "conteudo": "3 CRUDs com validação e testes no Insomnia",
+          "caderno": {"id": {{ _.caderno_id }}}
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("201 Created", () => {
+          insomnia.expect(insomnia.response.code).to.equal(201);
+        });
+        if (insomnia.response.code === 201) {
+          // guarda o id criado para as próximas requisições
+          insomnia.baseEnvironment.set("nota_id", insomnia.response.json().id);
+        }
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/notas'
+    name: Criar nota - campos inválidos (400)
+    meta:
+      id: req_89df2c4408025a3e906597f23022dfd2
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 1500
+    method: POST
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "titulo": "",
+          "conteudo": "Sem título e sem caderno",
+          "caderno": null
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("400 Bad Request", () => {
+          insomnia.expect(insomnia.response.code).to.equal(400);
+        });
+        insomnia.test("Aponta titulo e caderno", () => {
+          insomnia.expect(insomnia.response.json()).to.have.property("titulo");
+          insomnia.expect(insomnia.response.json()).to.have.property("caderno");
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/notas'
+    name: Listar notas
+    meta:
+      id: req_7644e22085645a588c176025d7249918
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 1600
+    method: GET
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("200 OK", () => {
+          insomnia.expect(insomnia.response.code).to.equal(200);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/notas/{{ _.nota_id }}'
+    name: Buscar nota
+    meta:
+      id: req_2f258b64e2db5f1cb4ddf812917f8746
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 1700
+    method: GET
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("200 OK", () => {
+          insomnia.expect(insomnia.response.code).to.equal(200);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/notas/{{ _.nota_id }}'
+    name: Atualizar nota
+    meta:
+      id: req_824e7a37199d58e9a2bfd919e05a12f2
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 1800
+    method: PUT
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "titulo": "Requisitos (revisado)",
+          "conteudo": "CRUDs prontos",
+          "caderno": {"id": {{ _.caderno_id }}}
+        }
+    headers:
+    - name: Content-Type
+      value: application/json
+    scripts:
+      afterResponse: |-
+        insomnia.test("200 OK", () => {
+          insomnia.expect(insomnia.response.code).to.equal(200);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+- name: 4. Exclusões
+  meta:
+    id: fld_78732c1391015f5ca01d30a6952f0a88
+    created: 1796600704770
+    modified: 1796600704770
+    description: O D dos três CRUDs, por último.
+    sortKey: 4000
+  children:
+  - url: '{{ _.base_url }}/notas/{{ _.nota_id }}'
+    name: Excluir nota
+    meta:
+      id: req_1524bebc95785b9b989c8bc7b7016e3a
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 1900
+    method: DELETE
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("204 No Content", () => {
+          insomnia.expect(insomnia.response.code).to.equal(204);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/cadernos/{{ _.caderno_id }}'
+    name: Excluir caderno
+    meta:
+      id: req_f02da88032fe59fdb5a3429af985cbf2
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 2000
+    method: DELETE
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("204 No Content", () => {
+          insomnia.expect(insomnia.response.code).to.equal(204);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/usuarios/{{ _.usuario_id }}'
+    name: Excluir usuário
+    meta:
+      id: req_3608d22b7a43511083391bc470d17228
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 2100
+    method: DELETE
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("204 No Content", () => {
+          insomnia.expect(insomnia.response.code).to.equal(204);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: '{{ _.base_url }}/usuarios/{{ _.usuario_id }}'
+    name: Buscar usuário excluído (404)
+    meta:
+      id: req_06da1d7d30f35ab388b40151970d1b72
+      created: 1796600704770
+      modified: 1796600704770
+      isPrivate: false
+      sortKey: 2200
+    method: GET
+    headers: []
+    scripts:
+      afterResponse: |-
+        insomnia.test("404 Not Found", () => {
+          insomnia.expect(insomnia.response.code).to.equal(404);
+        });
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_f983d6545613522e9a1b71a745cca9a0
+    created: 1796600704770
+    modified: 1796600704770
+environments:
+  name: Base Environment
+  meta:
+    id: env_399b6cb7bea957fb9e43c7b9a6217f1b
+    created: 1796600704770
+    modified: 1796600704770
+    isPrivate: false
+  data:
+    base_url: http://localhost:8080
+    usuario_id: 1
+    caderno_id: 1
+    nota_id: 1
